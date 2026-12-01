@@ -1,0 +1,15 @@
+[package]
+name = "lux-control-plane"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Neutral Deterministic Design Control Plane: W3C DTCG + Figma + Penpot + DESIGN.md System of Record, <1s 0-LLM Design Gate & Auto-Fixer, Drift Monitor + SARIF 2.1.0, and Google A2UI 1.0 Catalog & Policy compiler."
+
+[dependencies]
+lux-a11y = { path = "../lux-a11y" }
+lux-design-system-extractor = { path = "../lux-design-system-extractor" }
+lux-design-verify = { path = "../lux-design-verify" }
+lux-figma = { path = "../lux-figma" }
+lux-rendered-gate = { path = "../lux-rendered-gate" }
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,30 @@
+name: 'Lux Deterministic Design Gate'
+description: 'Sub-millisecond, zero-LLM design system enforcement, rendered DOM checks, A2UI 1.0 policy replay, and OASIS SARIF 2.1.0 drift report.'
+branding:
+  icon: 'shield'
+  color: 'green'
+inputs:
+  target:
+    description: 'Directory, GitHub repo, or live URL to scan'
+    required: false
+    default: '.'
+  sarif-file:
+    description: 'Output OASIS SARIF 2.1.0 file path'
+    required: false
+    default: 'lux-design-drift.sarif'
+  autofix:
+    description: 'Apply deterministic auto-fix pass during verification'
+    required: false
+    default: 'true'
+runs:
+  using: 'composite'
+  steps:
+    - name: Build lux-gate CLI
+      shell: bash
+      run: cargo build --release --manifest-path "${{ github.action_path }}/Cargo.toml" -p lux-gate-cli
+    - name: Run Deterministic Gate & Emit OASIS SARIF 2.1.0
+      shell: bash
+      run: |
+        FIX_FLAG=""
+        if [ "${{ inputs.autofix }}" = "true" ]; then FIX_FLAG="--fix"; fi
+        "${{ github.action_path }}/target/release/lux-gate" verify "${{ inputs.target }}" $FIX_FLAG --sarif "${{ inputs.sarif-file }}"

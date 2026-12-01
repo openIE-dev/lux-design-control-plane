@@ -1,0 +1,7 @@
+{
+  "name": "Lux Deterministic Design Gate",
+  "code": "plugin.js",
+  "icon": "icon.svg",
+  "description": "Sub-millisecond deterministic W3C DTCG, 4px grid, WCAG 2.2 AA, and Google A2UI 1.0 gate for Penpot & OpenPencil.",
+  "permissions": ["content:read", "content:write", "library:read"]
+}

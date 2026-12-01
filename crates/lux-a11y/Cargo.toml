@@ -1,0 +1,12 @@
+[package]
+name = "lux-a11y"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Deterministic WCAG 2.2 contrast, heading hierarchy, landmark, media, and ARIA accessibility verifier."
+
+[dependencies]
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

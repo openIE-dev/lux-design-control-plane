@@ -1,0 +1,13 @@
+[package]
+name = "lux-rendered-gate"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Deterministic rendered DOM & computed-style gate (4px spacing grid, modular type scale, viewport overflow, effective WCAG 2.2 contrast, target geometry, focus visibility, and headless Chrome CDP driver) with zero model calls."
+
+[dependencies]
+lux-a11y = { path = "../lux-a11y" }
+serde.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+serde_json.workspace = true

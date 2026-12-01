@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Lux Design Gate for Penpot</title>
+  <style>
+    body { margin: 0; padding: 16px; font: 13px/1.5 Inter, system-ui, sans-serif; background: #0b0f17; color: #f3f6fc; }
+    h1 { font-size: 15px; margin: 0 0 4px; }
+    .sub { color: #94a3b8; font-size: 12px; margin-bottom: 12px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    button { min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid #1e293b; background: #131a26; color: #f3f6fc; font-weight: 600; cursor: pointer; }
+    button.primary { background: #10b981; color: #0b0f17; border-color: #10b981; }
+    button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    pre { background: #131a26; border: 1px solid #1e293b; border-radius: 8px; padding: 12px; overflow: auto; max-height: 330px; font-size: 11.5px; }
+  </style>
+</head>
+<body>
+  <h1>Lux Gate · Penpot &amp; OpenPencil</h1>
+  <div class="sub">0 Model Calls · W3C DTCG · 4px Grid · WCAG 2.2 · Google A2UI 1.0</div>
+  <div class="row">
+    <button class="primary" onclick="parent.postMessage({ type: 'scan' }, '*')">Verify Shapes (&lt;1ms)</button>
+    <button onclick="parent.postMessage({ type: 'autofix' }, '*')">Auto-Fix Flex Rhythm</button>
+  </div>
+  <pre id="out">Select Penpot shapes or boards and click "Verify Shapes (&lt;1ms)".</pre>
+  <script>
+    window.addEventListener('message', (ev) => {
+      if (ev.data && ev.data.report) {
+        document.getElementById('out').textContent = JSON.stringify(ev.data, null, 2);
+      }
+    });
+  </script>
+</body>
+</html>

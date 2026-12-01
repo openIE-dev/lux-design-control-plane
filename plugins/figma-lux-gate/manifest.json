@@ -1,0 +1,12 @@
+{
+  "name": "Lux Deterministic Design Gate (DTCG + A2UI 1.0)",
+  "id": "openie-lux-design-gate-030",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma", "dev"],
+  "networkAccess": {
+    "allowedDomains": ["http://127.0.0.1:7780", "https://cleanroom.openie.dev"],
+    "reasoning": "Optional sync with local RCEdit Studio 0.5.0 daemon or offline deterministic checks inside the plugin."
+  }
+}

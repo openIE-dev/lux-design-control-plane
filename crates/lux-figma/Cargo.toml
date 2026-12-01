@@ -1,0 +1,10 @@
+[package]
+name = "lux-figma"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Bidirectional Figma JSON parser, converter, and exporter."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
