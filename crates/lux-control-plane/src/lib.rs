@@ -34,8 +34,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 pub mod wave7_extensions;
+pub mod wave8_org_and_report;
 pub use lux_rendered_gate::*;
 pub use wave7_extensions::*;
+pub use wave8_org_and_report::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ComponentCatalogSpec {

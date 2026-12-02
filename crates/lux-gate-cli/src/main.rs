@@ -6,10 +6,11 @@ use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 
 use lux_control_plane::{
-    VariantOutcomeInput, build_design_system_of_record, evaluate_variant_outcomes,
-    generate_agent_and_ci_hooks, inspect_live_url_or_html, monitor_design_drift,
-    run_100_screen_golden_benchmark, run_a2ui_regression_replay, run_deterministic_design_gate,
-    sample_default_variant_outcome_eval, sample_vendor_generated_bundle, scan_url_or_repo_drift,
+    VariantOutcomeInput, build_design_system_of_record, evaluate_org_policy_governance,
+    evaluate_variant_outcomes, generate_agent_and_ci_hooks, generate_shareable_drift_report,
+    inspect_live_url_or_html, monitor_design_drift, run_100_screen_golden_benchmark,
+    run_a2ui_regression_replay, run_deterministic_design_gate, sample_default_variant_outcome_eval,
+    sample_vendor_generated_bundle, scan_url_or_repo_drift,
 };
 use serde_json::{Value, json};
 
@@ -135,6 +136,30 @@ fn mcp_tools_catalog() -> Value {
                 "name": "lux_design_golden_set",
                 "description": "Execute the 100-Screen Multi-Vendor Golden Benchmark (50 clean + 50 defective across Claude Design, Stitch, v0, Figma Make, Paper, Subframe).",
                 "inputSchema": { "type": "object", "properties": {} }
+            },
+            {
+                "name": "lux_design_drift_report_html",
+                "description": "Generate a shareable, self-contained executive & engineering HTML + JSON + SARIF UI Drift Report ('How Far Has Your UI Drifted?') for any repo, GitHub URL, or webpage.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "target": { "type": "string", "description": "Local path, GitHub URL, or live http(s):// URL" }
+                    },
+                    "required": ["target"]
+                }
+            },
+            {
+                "name": "lux_design_org_policy",
+                "description": "Evaluate multi-repo Org Policy Packs (strict-enterprise, wcag-aaa, design-partner), signed time-bounded rule waivers, and flat-org vs. per-credit TCO savings.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "org_name": { "type": "string", "default": "OpenIE Design Partners" },
+                        "pack_id": { "type": "string", "default": "strict-enterprise" },
+                        "repos_count": { "type": "integer", "default": 8 },
+                        "prs_per_repo_monthly": { "type": "integer", "default": 120 }
+                    }
+                }
             }
         ]
     })
@@ -208,6 +233,30 @@ fn dispatch_mcp_call(name: &str, args: &Value) -> Value {
         "lux_design_drift_url" => {
             let target = args.get("target").and_then(Value::as_str).unwrap_or(".");
             serde_json::to_value(scan_url_or_repo_drift(target)).unwrap_or_default()
+        }
+        "lux_design_drift_report_html" => {
+            let target = args.get("target").and_then(Value::as_str).unwrap_or(".");
+            serde_json::to_value(generate_shareable_drift_report(target)).unwrap_or_default()
+        }
+        "lux_design_org_policy" => {
+            let org = args
+                .get("org_name")
+                .and_then(Value::as_str)
+                .unwrap_or("OpenIE Design Partners");
+            let pack = args
+                .get("pack_id")
+                .and_then(Value::as_str)
+                .unwrap_or("strict-enterprise");
+            let repos = args
+                .get("repos_count")
+                .and_then(Value::as_u64)
+                .unwrap_or(8) as usize;
+            let prs = args
+                .get("prs_per_repo_monthly")
+                .and_then(Value::as_u64)
+                .unwrap_or(120);
+            serde_json::to_value(evaluate_org_policy_governance(org, pack, repos, prs))
+                .unwrap_or_default()
         }
         "lux_design_a2ui_replay" => {
             let agent = args
@@ -289,7 +338,7 @@ fn run_stdio_mcp_server() {
                 "capabilities": { "tools": {} },
                 "serverInfo": {
                     "name": "lux-design-gate",
-                    "version": "0.3.0"
+                    "version": "0.4.0"
                 }
             }),
             "tools/list" => mcp_tools_catalog(),
@@ -494,6 +543,37 @@ fn main() {
         }
         "outcomes" | "variant-outcomes" => {
             let rep = sample_default_variant_outcome_eval();
+            println!("{}", serde_json::to_string_pretty(&rep).unwrap_or_default());
+        }
+        "drift-report" | "report-html" => {
+            let target = args
+                .get(1)
+                .filter(|a| !a.starts_with("--"))
+                .map(String::as_str)
+                .unwrap_or(".");
+            let bundle = generate_shareable_drift_report(target);
+            if let Some(html_out) = flag_value(&args, "--html") {
+                let _ = std::fs::write(html_out, &bundle.html_document);
+            }
+            if let Some(sarif_out) = flag_value(&args, "--sarif") {
+                let _ = std::fs::write(
+                    sarif_out,
+                    serde_json::to_string_pretty(&bundle.audit.drift.sarif_2_1_0)
+                        .unwrap_or_default(),
+                );
+            }
+            println!("{}", serde_json::to_string_pretty(&bundle).unwrap_or_default());
+        }
+        "policy" | "org-policy" => {
+            let org = flag_value(&args, "--org").unwrap_or("OpenIE Design Partners");
+            let pack = flag_value(&args, "--pack").unwrap_or("strict-enterprise");
+            let repos: usize = flag_value(&args, "--repos")
+                .and_then(|s| s.parse().ok())
+                .unwrap_or(8);
+            let prs: u64 = flag_value(&args, "--prs-per-month")
+                .and_then(|s| s.parse().ok())
+                .unwrap_or(120);
+            let rep = evaluate_org_policy_governance(org, pack, repos, prs);
             println!("{}", serde_json::to_string_pretty(&rep).unwrap_or_default());
         }
         "init-hooks" | "hooks" => {

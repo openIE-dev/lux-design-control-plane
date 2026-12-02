@@ -10,7 +10,7 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "lux-a11y"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -18,7 +18,7 @@ dependencies = [
 
 [[package]]
 name = "lux-control-plane"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "lux-a11y",
  "lux-design-system-extractor",
@@ -31,7 +31,7 @@ dependencies = [
 
 [[package]]
 name = "lux-design-system-extractor"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -39,7 +39,7 @@ dependencies = [
 
 [[package]]
 name = "lux-design-verify"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "lux-a11y",
  "serde",
@@ -47,7 +47,7 @@ dependencies = [
 
 [[package]]
 name = "lux-figma"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -55,7 +55,7 @@ dependencies = [
 
 [[package]]
 name = "lux-gate-cli"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "lux-control-plane",
  "serde_json",
@@ -63,7 +63,7 @@ dependencies = [
 
 [[package]]
 name = "lux-rendered-gate"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "lux-a11y",
  "serde",
